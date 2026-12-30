@@ -49,8 +49,6 @@ import com.mla.ui.details.MediaDetailsScreen
 import com.mla.ui.home.HomeScreen
 import com.mla.ui.player.PlayerScreen
 import com.mla.ui.search.SearchScreen
-import com.mla.ui.walkthrough.SpotlightWalkthroughOverlay
-import com.mla.ui.walkthrough.WalkthroughCoordinator
 import com.mla.ui.components.AppSnackbarController
 import com.mla.ui.components.AppSnackbarHost
 import com.mla.ui.components.AppSnackbarHostState
@@ -483,44 +481,6 @@ fun AppNavHost(
             }
         }
 
-        val currentAppVersion = remember(context) {
-            com.mla.data.update.AppUpdateManager.getInstance(context).getCurrentVersionName()
-        }
-        val lastSavedVersion by preferencesRepository.lastAppVersion.collectAsState(initial = null)
-        val walkthroughCompletedVersion by preferencesRepository.walkthroughCompletedVersion.collectAsState(initial = null)
-
-        DisposableEffect(navController) {
-            WalkthroughCoordinator.instance.navigationHandler = { route ->
-                if (route == "home" || route == NavTab.HOME.route) {
-                    navController.popBackStack(NavTab.HOME.route, inclusive = false)
-                } else {
-                    navController.navigateSafely(route)
-                }
-            }
-            onDispose {
-                WalkthroughCoordinator.instance.navigationHandler = null
-            }
-        }
-
-        LaunchedEffect(firstRunCompleted, lastSavedVersion, walkthroughCompletedVersion) {
-            if (firstRunCompleted != true) return@LaunchedEffect
-            val lastVer = lastSavedVersion ?: return@LaunchedEffect
-            val completedVer = walkthroughCompletedVersion ?: return@LaunchedEffect
-
-            if (completedVer.isNotBlank()) return@LaunchedEffect
-
-            val coordinator = WalkthroughCoordinator.instance
-            if (!coordinator.isActive) {
-                val isFreshInstall = lastVer.isBlank()
-                if (isFreshInstall) {
-                    coordinator.start(isFreshInstall = true, allowSkip = true)
-                } else {
-                    // Existing installation updated to a newer version: do not show the walkthrough
-                    preferencesRepository.setWalkthroughCompletedVersion(currentAppVersion)
-                }
-            }
-        }
-
         CompositionLocalProvider(
             LocalNavigationLayout provides navigationLayoutState,
             LocalWindowDimensions provides windowDimensions
@@ -575,8 +535,7 @@ fun AppNavHost(
                     dismissedPillForTvId != activeConnectedTvEarly.id
                 val needsOverlayHaze = glassOverlayHostState.hasEntries ||
                     snackbarHostState.currentSnackbarData != null ||
-                    showTvQuickPillEarly ||
-                    WalkthroughCoordinator.instance.isActive
+                    showTvQuickPillEarly
                 val needsNavbarHaze = isUiBlurEnabled &&
                     !isLowEndDevice &&
                     !captureLiquidBackdrop &&
@@ -1565,12 +1524,6 @@ fun AppNavHost(
                     onDismiss = { showGlobalTvRemoteSheet = false }
                 )
             }
-
-            SpotlightWalkthroughOverlay(
-                coordinator = WalkthroughCoordinator.instance,
-                hazeState = overlayHazeState,
-                modifier = Modifier.zIndex(190f)
-            )
 
             GlassOverlayHostLayer(
                 hostState = glassOverlayHostState,

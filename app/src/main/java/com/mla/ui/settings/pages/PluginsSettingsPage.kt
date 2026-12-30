@@ -62,8 +62,6 @@ import com.mla.ui.theme.ShapeFull
 import com.mla.ui.theme.adaptiveHorizontalSafePadding
 import com.mla.ui.theme.rememberCenteredContentPadding
 import com.mla.ui.theme.tabularNumbers
-import com.mla.ui.walkthrough.WalkthroughCoordinator
-import com.mla.ui.walkthrough.WalkthroughStep
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
 
@@ -104,9 +102,7 @@ fun PluginsSettingsPage(
     var scraperSearchQuery by rememberSaveable { mutableStateOf("") }
     var showRepoForm by rememberSaveable { mutableStateOf(false) }
     var showAddonForm by rememberSaveable { mutableStateOf(false) }
-    val walkthroughStep by WalkthroughCoordinator.instance.currentStep.collectAsState()
-    val isWalkthroughRepo = walkthroughStep == WalkthroughStep.STEP_2_INSTALL_REPO
-    val repoFormExpanded = showRepoForm || isWalkthroughRepo
+    val repoFormExpanded = showRepoForm
 
     var statusDialogState by remember { mutableStateOf<StatusDialogState?>(null) }
     var alreadyInstalledAlert by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -226,23 +222,13 @@ fun PluginsSettingsPage(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .onGloballyPositioned { coordinates ->
-                                            val bounds = coordinates.boundsInRoot()
-                                            val radiusPx = 0f
-                                            com.mla.ui.walkthrough.WalkthroughCoordinator.instance.reportTarget(
-                                                step = com.mla.ui.walkthrough.WalkthroughStep.STEP_2_INSTALL_REPO,
-                                                bounds = bounds,
-                                                cornerRadiusPx = radiusPx,
-                                                isInteractive = true
-                                            )
-                                        }
                                         .padding(horizontal = 0.dp, vertical = 2.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     SourceAddHeader(
                                         title = "Add repository",
                                         expanded = repoFormExpanded,
-                                        enabled = !isWalkthroughRepo,
+                                        enabled = true,
                                         onToggle = { showRepoForm = !showRepoForm }
                                     )
                                     if (repoFormExpanded) {
@@ -288,7 +274,6 @@ fun PluginsSettingsPage(
                                                         viewModel.addRepository(url) { success, msg ->
                                                             statusDialogState = if (success) {
                                                                 repoUrlInput = ""
-                                                                com.mla.ui.walkthrough.WalkthroughCoordinator.instance.complete(context)
                                                                 StatusDialogState.Success(msg ?: url)
                                                             } else {
                                                                 StatusDialogState.Error(
@@ -325,7 +310,6 @@ fun PluginsSettingsPage(
                                                     viewModel.syncCommunityRepository { success, msg ->
                                                         isSyncingOfficial = false
                                                         statusDialogState = if (success) {
-                                                            com.mla.ui.walkthrough.WalkthroughCoordinator.instance.complete(context)
                                                             StatusDialogState.Success(msg ?: "Plugin repositories installed")
                                                         } else {
                                                             StatusDialogState.Error(msg ?: "Failed to sync repositories")

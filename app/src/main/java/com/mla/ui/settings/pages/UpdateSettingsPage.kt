@@ -364,23 +364,5 @@ fun UpdateSettingsPage(
                 )
             }
         )
-
-        // Section 4: Setup & Onboarding
-        OpenSettingsSectionHeader(title = "Setup & Onboarding")
-
-        OpenSettingsRow(
-            title = "Replay Setup Walkthrough",
-            subtitle = "Test the 3-step interactive spotlight guide",
-            onClick = {
-                onNavigateHome?.invoke() ?: onBack()
-                com.mla.ui.walkthrough.WalkthroughCoordinator.instance.start(isFreshInstall = false)
-            },
-            trailingContent = {
-                SettingsMetadataChip(
-                    text = "Guide",
-                    hazeState = hazeState
-                )
-            }
-        )
     }
 }

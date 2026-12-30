@@ -18,12 +18,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -39,8 +36,6 @@ import com.mla.ui.theme.LocalAmoledMode
 import com.mla.ui.theme.LocalNavigationLayout
 import com.mla.ui.theme.TextSecondary
 import com.mla.ui.theme.mlaGlassBackdrop
-import com.mla.ui.walkthrough.WalkthroughCoordinator
-import com.mla.ui.walkthrough.WalkthroughStep
 
 @Composable
 fun SettingsRootScreen(
@@ -48,8 +43,6 @@ fun SettingsRootScreen(
     modifier: Modifier = Modifier
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val walkthrough = WalkthroughCoordinator.instance
-    val walkthroughStep = walkthrough.currentStep.collectAsState().value
     val navLayout = LocalNavigationLayout.current
     val headerPadding = rememberMlaTabPadding()
     val contentPadding = rememberMlaTabPadding(
@@ -83,26 +76,9 @@ fun SettingsRootScreen(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             items(pages, key = { it.route }) { page ->
-                val isWalkthroughTarget = page == SettingsPage.Plugins &&
-                    walkthroughStep == WalkthroughStep.STEP_1_PLUGINS_TILE
                 SettingsEntry(
                     page = page,
-                    modifier = if (isWalkthroughTarget) {
-                        Modifier.onGloballyPositioned { coordinates ->
-                            walkthrough.reportTarget(
-                                step = WalkthroughStep.STEP_1_PLUGINS_TILE,
-                                bounds = coordinates.boundsInRoot(),
-                                cornerRadiusPx = 0f
-                            )
-                        }
-                    } else Modifier,
-                    onClick = {
-                        if (isWalkthroughTarget) {
-                            walkthrough.onTargetTapped(WalkthroughStep.STEP_1_PLUGINS_TILE)
-                        } else {
-                            onNavigateToPage(page.route)
-                        }
-                    }
+                    onClick = { onNavigateToPage(page.route) }
                 )
             }
 
