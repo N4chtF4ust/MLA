@@ -26,7 +26,7 @@ The app uses web scraping to collect movie information from supported third-part
 ### Movie Details and Settings
 
 <p align="center">
-  <img src="./screenshots/details.png" width="1080" alt="Movie Details Screen" />
+  <img src="./screenshots/details.png" width="180" alt="Movie Details Screen" />
   <img src="./screenshots/settings.png" width="180" alt="Settings Screen" />
 </p>
 
